@@ -1,0 +1,31 @@
+#!/bin/sh
+site="$1"
+user=`echo "$1" | tr . -`
+
+#Usr + srv folder
+/root/scripts/addwww "$site" "$user"
+# config
+/root/scripts/addwwwconf "$site"
+
+domain="$site"
+if [[ "$domain" =~ "www" ]]; then
+	wwwdomain="$domain"
+	root="${domain#www.}"
+	echo "Domain given with www. prefix - given: $domain www: $wwwdomain root: $root" >&2
+else
+	wwwdomain="www.$domain"
+	root="${domain}"
+	echo "Domain given as root domain - given: $domain www: $wwwdomain root: $root" >&2
+
+fi
+
+echo $root $wwwdomain
+
+#enable/add SSL
+certbot --apache -d "$root" -d "$wwwdomain"
+
+#enable + restart
+a2ensite "$site"
+apache2ctl graceful
+
+
